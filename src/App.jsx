@@ -16,7 +16,7 @@ function App() {
   return (
     <main>
       {pokemons.map((pokemon) => (
-        <p>{pokemon.name}</p>
+        <button>{pokemon.name}</button>
       ))}
     </main>
   );
