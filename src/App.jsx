@@ -3,25 +3,26 @@ import { fetchPokemon } from "./api/pokemonApi";
 import "./App.css";
 
 function App() {
-  const [pokemon, setPokemon] = useState([]);
+  const [pokemons, setPokemons] = useState([]);
+  const [randomNumber, setRandomNumber] = useState(() =>
+    Math.floor(Math.random() * 4),
+  );
 
   useEffect(() => {
-    const loadPokemon = async () => {
-      const data = await fetchPokemon();
-
-      setPokemon(data);
+    const loadPokemons = async () => {
+      const results = await Promise.all(
+        Array.from({ length: 4 }, () => fetchPokemon()),
+      );
+      setPokemons(results);
     };
-    loadPokemon();
+
+    loadPokemons();
   }, []);
 
-  console.log(pokemon);
   return (
     <main>
-      <div className="button-container">
-        <img src={pokemon.sprites.front_default} alt="" />
-        <p>{pokemon.sprites.front_default}</p>
-        <p>{pokemon.name}</p>
-      </div>
+      <img src={pokemons[randomNumber].sprites.front_default} alt="" />
+      <div className="button-container"></div>
     </main>
   );
 }
