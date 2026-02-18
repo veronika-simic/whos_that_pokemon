@@ -1,23 +1,27 @@
 import { useEffect, useState } from "react";
-import { fetchPokemons } from "./api/pokemonApi";
+import { fetchPokemon } from "./api/pokemonApi";
 import "./App.css";
 
 function App() {
-  const [pokemons, setPokemons] = useState([]);
+  const [pokemon, setPokemon] = useState([]);
 
   useEffect(() => {
-    const loadPokemons = async () => {
-      const data = await fetchPokemons();
-      setPokemons(data);
+    const loadPokemon = async () => {
+      const data = await fetchPokemon();
+
+      setPokemon(data);
     };
-    loadPokemons();
+    loadPokemon();
   }, []);
 
+  console.log(pokemon);
   return (
     <main>
-      {pokemons.map((pokemon) => (
-        <button>{pokemon.name}</button>
-      ))}
+      <div className="button-container">
+        <img src={pokemon.sprites.front_default} alt="" />
+        <p>{pokemon.sprites.front_default}</p>
+        <p>{pokemon.name}</p>
+      </div>
     </main>
   );
 }
