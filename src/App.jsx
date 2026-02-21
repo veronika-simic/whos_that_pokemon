@@ -1,15 +1,19 @@
 import "./App.css";
 import { useEffect, useState, useRef } from "react";
-import { fetchPokemon } from "./api/pokemonApi";
+import { fetchPokemon, fetchPokemonByUrl } from "./api/pokemonApi";
 import { getRandomRecord } from "./utils/getRandomRecord";
 
 function App() {
   const pokemonCache = useRef([]);
-  const [currentPokemons, setCurrentPokemons] = useState([]);
+  const [round, setRound] = useState({ options: [], correct: null });
   const [loading, setLoading] = useState(true);
 
-  const pickRandomPokemons = () => {
-    setCurrentPokemons(getRandomRecord(pokemonCache.current));
+  const loadRound = async (cache) => {
+    const randomFour = getRandomRecord(cache);
+    const randomOne = randomFour[Math.floor(Math.random() * randomFour.length)];
+    const fullDetails = await fetchPokemonByUrl(randomOne.url);
+
+    setRound({ options: randomFour, correct: fullDetails });
   };
 
   useEffect(() => {
@@ -17,28 +21,42 @@ function App() {
       try {
         const response = await fetchPokemon();
         pokemonCache.current = response;
-        pickRandomPokemons();
-        setLoading(false);
+        await loadRound(response);
       } catch (error) {
         console.log(error);
       } finally {
-        setLoading(true);
+        setLoading(false);
       }
     };
 
     loadPokemons();
   }, []);
 
-  const handleCorrectAnswer = () => {
-    pickRandomPokemons();
+  const handleAnswer = (pokemonName) => {
+    if (pokemonName === round.correct.name) {
+      loadRound(pokemonCache.current);
+    }
   };
+
+  if (loading) return <p>Loading...</p>;
 
   return (
     <main>
-      {currentPokemons.map((pokemon) => (
-        <p key={pokemon.name}>{pokemon.name}</p>
-      ))}
-      <button onClick={handleCorrectAnswer}>Correct!</button>
+      {round.correct && (
+        <div className="pokemon">
+          <img
+            src={round.correct.sprites.front_default}
+            alt="Who's that pokémon?"
+          />
+        </div>
+      )}
+      <div className="btn-container">
+        {round.options.map((pokemon) => (
+          <button key={pokemon.name} onClick={() => handleAnswer(pokemon.name)}>
+            {pokemon.name}
+          </button>
+        ))}
+      </div>
     </main>
   );
 }

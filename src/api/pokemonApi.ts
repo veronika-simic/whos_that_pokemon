@@ -6,3 +6,8 @@ export const fetchPokemon = async () => {
   );
   return response.data.results;
 };
+
+export const fetchPokemonByUrl = async (url: string) => {
+  const response = await axios.get(url);
+  return response.data;
+};
