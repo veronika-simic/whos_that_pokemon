@@ -1,28 +1,44 @@
-import { useEffect, useState } from "react";
-import { fetchPokemon } from "./api/pokemonApi";
 import "./App.css";
+import { useEffect, useState, useRef } from "react";
+import { fetchPokemon } from "./api/pokemonApi";
+import { getRandomRecord } from "./utils/getRandomRecord";
 
 function App() {
-  const [pokemons, setPokemons] = useState([]);
-  const [randomNumber, setRandomNumber] = useState(() =>
-    Math.floor(Math.random() * 4),
-  );
+  const pokemonCache = useRef([]);
+  const [currentPokemons, setCurrentPokemons] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  const pickRandomPokemons = () => {
+    setCurrentPokemons(getRandomRecord(pokemonCache.current));
+  };
 
   useEffect(() => {
     const loadPokemons = async () => {
-      const results = await Promise.all(
-        Array.from({ length: 4 }, () => fetchPokemon()),
-      );
-      setPokemons(results);
+      try {
+        const response = await fetchPokemon();
+        pokemonCache.current = response;
+        pickRandomPokemons();
+        setLoading(false);
+      } catch (error) {
+        console.log(error);
+      } finally {
+        setLoading(true);
+      }
     };
 
     loadPokemons();
   }, []);
 
+  const handleCorrectAnswer = () => {
+    pickRandomPokemons();
+  };
+
   return (
     <main>
-      <img src={pokemons[randomNumber].sprites.front_default} alt="" />
-      <div className="button-container"></div>
+      {currentPokemons.map((pokemon) => (
+        <p key={pokemon.name}>{pokemon.name}</p>
+      ))}
+      <button onClick={handleCorrectAnswer}>Correct!</button>
     </main>
   );
 }
